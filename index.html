@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Happy New Year!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cs1.css">
+</head>
+<body>
+
+  <div class="night-sky" id="night-sky"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1. Blue Ribbon Intro Overlay -->
+  <div id="ribbon-overlay" onclick="openRibbon()">
+    <div class="ribbon-half" id="ribbon-left"></div>
+    <div class="ribbon-half" id="ribbon-right"></div>
+    <button id="bow-btn" type="button">Tap to Open</button>
+  </div>
+
+  <!-- 2. Home Screen -->
+  <main id="home-screen">
+    <img src="4.png" alt="Sticker 1" class="sticker sticker-tl">
+    <img src="5.png" alt="Sticker 2" class="sticker sticker-tr">
+    <img src="1.png" alt="Sticker 3" class="sticker sticker-bl">
+    <img src="3.png" alt="Sticker 4" class="sticker sticker-br">
+
+    <h1 class="main-title">HAPPY<br>NEW YEAR</h1>
+    <p class="subtitle">Wishing you the brightest year ahead ✨</p>
+    
+    <button class="btn" type="button" onclick="openMessage()">Read My Message</button>
+  </main>
+
+  <!-- 3. Main Message Screen -->
+  <section id="message-screen">
+    <div class="letter-card">
+      <h2>Dear Charley,</h2>
+      <p>
+        As we step into a brand new year, I just wanted to take a moment to tell you how much you truly mean to me. Looking back on this past year, thank you for all the laughs, the random late-night conversations, and all the memories we’ve shared. You have a way of making even the ordinary days feel lighter.
+      </p>
+      <p>
+        I hope this coming year brings you endless happiness, good health, peace of mind, and every single thing you've been quietly working and wishing for. Unta malipayon gyud ka permi, and may everything fall into place for you. You deserve nothing but the very best.
+      </p>
+      <p>
+        No matter what this new year holds, whether it’s big wins or challenging days, always remember that I'm grateful to have you in my life, and naa ra ko permi rooting for you from the sidelines.
+      </p>
+      <p>
+        Padayon lang! Here’s to new adventures, brighter days, and making even more unforgettable memories together. Happy New Year!
+      </p>
+      <p>
+        ++ Best wishes sa upcomming CVIRAA!! Goodluck and God bless! Palaro bound!!
+      </p>
+      <div class="signature">
+        Always cheering for you,<br>
+        Jaijai
+      </div>
+
+      <div class="letter-actions">
+        <button class="back-btn" type="button" onclick="closeMessage()">← Back</button>
+        <button class="btn gallery-btn" type="button" onclick="openGallery()">Memories 📸</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Photo Gallery Screen -->
+  <section id="gallery-screen">
+    <button class="back-btn gallery-back-btn" type="button" onclick="closeGallery()">← Back to Letter</button>
+
+    <div class="gallery-slide gallery-intro">
+      <h2>Our Memories</h2>
+      <p>Scroll down to look back at our favorite moments this year ↓</p>
+    </div>
+
+    <div class="gallery-slide">
+      <div class="polaroid-row">
+        <div class="polaroid small tilt-left">
+          <img src="u.jpg" alt="Mini memory 1">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid large">
+          <img src="y.jpg" alt="Memory 1">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid small tilt-right">
+          <img src="t.jpg" alt="Mini memory 2">
+          <p class="caption"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-slide">
+      <div class="polaroid-row">
+        <div class="polaroid small tilt-left">
+          <img src="e.jpg" alt="Mini memory 3">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid large">
+          <img src="w.jpg" alt="Memory 2">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid small tilt-right">
+          <img src="r.jpg" alt="Mini memory 4">
+          <p class="caption"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-slide">
+      <div class="polaroid-row">
+        <div class="polaroid small tilt-left">
+          <img src="q.jpg" alt="Mini memory 5">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid large">
+          <img src="i.jpg" alt="Memory 3">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid small tilt-right">
+          <img src="o.jpg" alt="Mini memory 6">
+          <p class="caption"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-slide">
+      <div class="polaroid-row">
+        <div class="polaroid small tilt-left">
+          <img src="c.jpg" alt="Mini memory 7">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid large">
+          <img src="p.jpg" alt="Memory 4">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid small tilt-right">
+          <img src="h.jpg" alt="Mini memory 8">
+          <p class="caption"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-slide">
+      <div class="polaroid-row">
+        <div class="polaroid small tilt-left">
+          <img src="l.jpg" alt="Mini memory 9">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid large">
+          <img src="x.jpg" alt="Memory 5">
+          <p class="caption"></p>
+        </div>
+        <div class="polaroid small tilt-right">
+          <img src="s.jpg" alt="Mini memory 10">
+          <p class="caption"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-slide gallery-outro">
+      <h2>One Last Thing...</h2>
+      <p>A little Surprise for You 💙🌸</p>
+      <a href="2.html" class="btn bouquet-btn">Reveal 🦋</a>
+    </div>
+  </section>
+
+  <script src="js1.js"></script>
+</body>
+</html>

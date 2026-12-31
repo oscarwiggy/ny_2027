@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bioluminescent Blue Bouquet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #02040b;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      cursor: crosshair;
+    }
+    canvas {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .hud {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+      opacity: 0;
+      animation: fadeIn 1.5s ease 5.5s forwards;
+    }
+    .hud button,
+    .hud a {
+      background: rgba(10, 25, 60, 0.75);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .hud button:hover,
+    .hud a:hover {
+      background: rgba(56, 189, 248, 0.3);
+      color: #ffffff;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.6);
+      transform: translateY(-2px);
+    }
+    .hint {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(186, 230, 253, 0.75);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeInOut 5s ease 1.2s forwards;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes fadeInOut {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hint">Move cursor &amp; click for magic</div>
+  <canvas id="scene"></canvas>
+
+  <div class="hud">
+    <a href="index.html">← Home</a>
+    <button onclick="replayBloom()">Replay Bloom</button>
+    <button onclick="burstFirework()">Sparkle Burst</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+
+    const PIXEL_W = 220;
+    const PIXEL_H = 260;
+
+    const bCanvas = document.createElement('canvas');
+    bCanvas.width = PIXEL_W;
+    bCanvas.height = PIXEL_H;
+    const bctx = bCanvas.getContext('2d');
+    bctx.imageSmoothingEnabled = false;
+
+    const px = (x, y, w, h, color) => {
+      bctx.fillStyle = color;
+      bctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+
+    function drawDetailedBlueBouquet() {
+      bctx.clearRect(0, 0, PIXEL_W, PIXEL_H);
+
+      // 1. OUTSIDE WRAPPING CONE & PLEATS
+      bctx.fillStyle = '#060d21';
+      bctx.beginPath();
+      bctx.moveTo(25, 90);
+      bctx.lineTo(195, 90);
+      bctx.lineTo(135, 235);
+      bctx.lineTo(85, 235);
+      bctx.closePath();
+      bctx.fill();
+
+      // Deep navy/midnight folds
+      const wrapColors = ['#0c1a40', '#172b64', '#1e3a8a', '#2563eb'];
+      for (let i = 0; i < 8; i++) {
+        const x1 = 28 + i * 18;
+        const x2 = 192 - (7 - i) * 18;
+        bctx.fillStyle = wrapColors[i % wrapColors.length];
+        bctx.beginPath();
+        bctx.moveTo(x1, 92);
+        bctx.lineTo(x2, 92);
+        bctx.lineTo(125, 225);
+        bctx.lineTo(95, 225);
+        bctx.closePath();
+        bctx.fill();
+      }
+
+      // Frosted inner scalloped tissue
+      const scallops = [
+        [35, 82, 18], [55, 78, 20], [75, 75, 22], [95, 72, 22],
+        [115, 72, 22], [135, 75, 22], [155, 78, 20], [175, 82, 18]
+      ];
+      for (const [sx, sy, r] of scallops) {
+        bctx.fillStyle = '#0284c7';
+        bctx.beginPath(); bctx.arc(sx, sy, r, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#38bdf8';
+        bctx.beginPath(); bctx.arc(sx, sy, r - 3, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#e0f2fe';
+        bctx.beginPath(); bctx.arc(sx, sy, r - 6, 0, Math.PI * 2); bctx.fill();
+      }
+
+      // 2. LUSH MULTI-TONE LEAVES & EUCALYPTUS
+      const leaves = [
+        [32, 75, -0.6, 26], [48, 62, -0.4, 24], [68, 52, -0.2, 22],
+        [145, 50, 0.2, 22], [165, 62, 0.4, 24], [182, 75, 0.6, 26],
+        [22, 95, -0.9, 28], [192, 95, 0.9, 28], [105, 42, 0, 20]
+      ];
+      for (const [lx, ly, rot, len] of leaves) {
+        bctx.save();
+        bctx.translate(lx, ly);
+        bctx.rotate(rot);
+        bctx.fillStyle = '#075985';
+        bctx.fillRect(-6, -len / 2, 12, len);
+        bctx.fillStyle = '#0284c7';
+        bctx.fillRect(-4, -len / 2 + 2, 8, len - 4);
+        bctx.fillStyle = '#7dd3fc';
+        bctx.fillRect(-1, -len / 2 + 3, 2, len - 6);
+        bctx.restore();
+      }
+
+      // 3. DETAILED PEONIES (Dense concentric ruffles)
+      const drawPeony = (cx, cy, radius) => {
+        const layers = [
+          { r: radius, col: '#1e3a8a', ruffle: 12 },
+          { r: radius * 0.85, col: '#1d4ed8', ruffle: 10 },
+          { r: radius * 0.72, col: '#2563eb', ruffle: 9 },
+          { r: radius * 0.60, col: '#3b82f6', ruffle: 8 },
+          { r: radius * 0.48, col: '#60a5fa', ruffle: 7 },
+          { r: radius * 0.35, col: '#93c5fd', ruffle: 6 },
+          { r: radius * 0.22, col: '#e0f2fe', ruffle: 5 }
+        ];
+
+        layers.forEach((layer, index) => {
+          bctx.fillStyle = layer.col;
+          bctx.beginPath();
+          const steps = 30;
+          for (let i = 0; i <= steps; i++) {
+            const angle = (i / steps) * Math.PI * 2;
+            const rOffset = Math.sin(angle * layer.ruffle) * (radius * 0.12 - index * 0.35);
+            const x = cx + Math.cos(angle) * (layer.r + rOffset);
+            const y = cy + Math.sin(angle) * (layer.r + rOffset);
+            if (i === 0) bctx.moveTo(x, y); else bctx.lineTo(x, y);
+          }
+          bctx.closePath();
+          bctx.fill();
+        });
+
+        // Golden center stamen cluster
+        for (let j = 0; j < 14; j++) {
+          const a = Math.random() * Math.PI * 2;
+          const d = Math.random() * (radius * 0.15);
+          px(cx + Math.cos(a) * d - 1, cy + Math.sin(a) * d - 1, 2.5, 2.5, '#fde047');
+        }
+        px(cx - 1, cy - 1, 3, 3, '#ffffff');
+      };
+
+      // 4. HERO PEONIES (Lush round clustered ruffled blooms)
+      const peonies = [
+        [75, 82, 21],
+        [140, 82, 21],
+        [108, 102, 23],
+        [54, 122, 19],
+        [162, 122, 19],
+        [108, 134, 18]
+      ];
+      peonies.forEach(([pxX, pxY, r]) => drawPeony(pxX, pxY, r));
+
+      // 5. PINK LILIES WITH SOFT VELVET GRADIENTS & SPOT HIGHLIGHTS
+      const drawLily = (lx, ly, scale) => {
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI) / 3 - Math.PI / 2;
+          const dist = 19 * scale;
+          const x = lx + Math.cos(angle) * dist;
+          const y = ly + Math.sin(angle) * dist;
+
+          bctx.save();
+          bctx.translate(x, y);
+          bctx.rotate(angle);
+
+          const grad = bctx.createLinearGradient(-15 * scale, 0, 15 * scale, 0);
+          grad.addColorStop(0, '#9d174d');
+          grad.addColorStop(0.35, '#ec4899');
+          grad.addColorStop(0.75, '#f9a8d4');
+          grad.addColorStop(1, '#fdf2f8');
+
+          bctx.fillStyle = grad;
+          bctx.beginPath();
+          bctx.moveTo(-15 * scale, 0);
+          bctx.quadraticCurveTo(-4 * scale, -8.5 * scale, 15 * scale, -2 * scale);
+          bctx.lineTo(18 * scale, 0);
+          bctx.lineTo(15 * scale, 2 * scale);
+          bctx.quadraticCurveTo(-4 * scale, 8.5 * scale, -15 * scale, 0);
+          bctx.closePath();
+          bctx.fill();
+
+          bctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          bctx.fillRect(-10 * scale, -0.7 * scale, 20 * scale, 1.4 * scale);
+
+          px(-3 * scale, -1.5 * scale, 1.6 * scale, 1.6 * scale, '#831843');
+          px(2 * scale, 1.2 * scale, 1.6 * scale, 1.6 * scale, '#831843');
+          px(6 * scale, -1.2 * scale, 1.5 * scale, 1.5 * scale, '#831843');
+
+          bctx.restore();
+        }
+
+        bctx.fillStyle = 'rgba(251, 207, 232, 0.45)';
+        bctx.beginPath();
+        bctx.arc(lx, ly, 7.5 * scale, 0, Math.PI * 2);
+        bctx.fill();
+
+        px(lx - 2.5 * scale, ly - 2.5 * scale, 5 * scale, 5 * scale, '#fef9c3');
+        const stamenOffsets = [[-9, -6], [8, -5], [-2, -11], [3, 8], [-6, 6], [7, 4]];
+        stamenOffsets.forEach(([ox, oy]) => {
+          const sx = lx + ox * scale;
+          const sy = ly + oy * scale;
+          bctx.strokeStyle = '#fde68a';
+          bctx.lineWidth = Math.max(1, 1.2 * scale);
+          bctx.beginPath();
+          bctx.moveTo(lx, ly);
+          bctx.lineTo(sx, sy);
+          bctx.stroke();
+
+          px(sx - 1.5, sy - 1.5, 3, 3, '#b45309');
+          px(sx - 0.8, sy - 0.8, 1.5, 1.5, '#fef08a');
+        });
+      };
+
+      const lilies = [
+        [106, 64, 1.05],
+        [48, 98, 0.95],
+        [168, 98, 0.95]
+      ];
+      lilies.forEach(([lx, ly, s]) => drawLily(lx, ly, s));
+
+      // 6. BABY'S BREATH & GLOWING ACCENTS (blush + ice-blue tie-in)
+      const accents = [
+        [34, 62], [42, 52], [62, 45], [82, 38], [128, 38], [148, 45], [168, 52], [178, 62],
+        [28, 105], [188, 105], [42, 138], [172, 138], [108, 154], [84, 142], [130, 142]
+      ];
+      accents.forEach(([ax, ay], idx) => {
+        const isPinkAccent = idx < 8 || idx === 13 || idx === 14;
+        px(ax - 1, ay - 1, 3, 3, '#ffffff');
+        px(ax, ay - 2, 1, 5, isPinkAccent ? '#f9a8d4' : '#7dd3fc');
+        px(ax - 2, ay, 5, 1, isPinkAccent ? '#f9a8d4' : '#7dd3fc');
+      });
+
+      // 7. WRAP OVERLAPS, SHADOWS, LACE TRIM
+      bctx.fillStyle = '#0a1931';
+      bctx.beginPath();
+      bctx.moveTo(55, 150);
+      bctx.lineTo(165, 150);
+      bctx.lineTo(108, 205);
+      bctx.closePath();
+      bctx.fill();
+
+      bctx.fillStyle = '#38bdf8';
+      for (let x = 40; x <= 180; x += 6) {
+        px(x, 145 + Math.sin(x * 0.3) * 2, 4, 3, '#e0f2fe');
+      }
+
+      // 8. RICH SATIN RIBBON & CASCADE TAILS
+      const drawRibbonLoop = (cx, cy, w, h, tilt) => {
+        bctx.save();
+        bctx.translate(cx, cy);
+        bctx.rotate(tilt);
+        bctx.fillStyle = '#0284c7';
+        bctx.beginPath(); bctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#38bdf8';
+        bctx.beginPath(); bctx.ellipse(0, 0, w - 3, h - 3, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#bae6fd';
+        bctx.beginPath(); bctx.ellipse(0, 0, w - 7, h - 5, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.restore();
+      };
+      drawRibbonLoop(84, 185, 23, 14, -0.25);
+      drawRibbonLoop(136, 185, 23, 14, 0.25);
+
+      px(100, 178, 20, 16, '#e0f2fe');
+      px(103, 181, 14, 10, '#ffffff');
+
+      const drawTail = (x, y, w, h) => {
+        bctx.fillStyle = '#0284c7';
+        bctx.fillRect(x, y, w, h);
+        bctx.fillStyle = '#38bdf8';
+        bctx.fillRect(x + 2, y, w - 4, h - 3);
+        bctx.fillStyle = '#e0f2fe';
+        bctx.fillRect(x + 4, y, w - 8, h - 8);
+      };
+      drawTail(91, 194, 12, 38);
+      drawTail(117, 194, 12, 42);
+    }
+
+    drawDetailedBlueBouquet();
+
+    // Sample dense bouquet pixels into particles
+    const imgData = bctx.getImageData(0, 0, PIXEL_W, PIXEL_H).data;
+    const baseTargets = [];
+    for (let y = 0; y < PIXEL_H; y += 1) {
+      for (let x = 0; x < PIXEL_W; x += 1) {
+        const idx = (y * PIXEL_W + x) * 4;
+        if (imgData[idx + 3] > 40) {
+          if ((x + y) % 2 === 0) {
+            const distFromCenter = Math.hypot(x - PIXEL_W / 2, y - 100);
+            baseTargets.push({
+              tx: x,
+              ty: y,
+              color: `rgb(${imgData[idx]}, ${imgData[idx + 1]}, ${imgData[idx + 2]})`,
+              delay: (distFromCenter / 130) * 2.5 + Math.random() * 0.8
+            });
+          }
+        }
+      }
+    }
+
+    let particles = [];
+    function initParticles() {
+      particles = baseTargets.map(t => ({
+        ...t,
+        x: PIXEL_W * Math.random(),
+        y: PIXEL_H + 25 + Math.random() * 70,
+        vx: 0,
+        vy: 0
+      }));
+    }
+    initParticles();
+
+    // Night sky stars
+    const stars = Array.from({ length: 160 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: Math.random() < 0.75 ? 1.5 : 2.8,
+      speed: Math.random() * 2 + 0.8,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    const shootingStars = [];
+    const sparkles = [];
+    const fireworks = [];
+
+    const mouse = { x: -999, y: -999, active: false };
+    window.addEventListener('pointermove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+      for (let i = 0; i < 2; i++) {
+        sparkles.push({
+          x: e.clientX + (Math.random() - 0.5) * 16,
+          y: e.clientY + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5 - 0.4,
+          life: 1,
+          size: Math.random() * 3 + 2,
+          color: Math.random() > 0.4 ? '#fbcfe8' : '#38bdf8'
+        });
+      }
+    });
+
+    window.addEventListener('pointerdown', e => {
+      if (e.target.closest('.hud')) return;
+      spawnFirework(e.clientX, e.clientY);
+    });
+
+    function spawnFirework(x, y) {
+      const palette = ['#e0f2fe', '#7dd3fc', '#38bdf8', '#f9a8d4', '#fbcfe8', '#fef08a'];
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+        const spd = Math.random() * 4.5 + 1.5;
+        fireworks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          size: Math.random() * 3.5 + 2,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function burstFirework() {
+      spawnFirework(canvas.width * 0.5, canvas.height * 0.35);
+      setTimeout(() => spawnFirework(canvas.width * 0.3, canvas.height * 0.28), 220);
+      setTimeout(() => spawnFirework(canvas.width * 0.7, canvas.height * 0.28), 400);
+    }
+
+    let startTime = performance.now();
+    function replayBloom() {
+      startTime = performance.now();
+      initParticles();
+      burstFirework();
+    }
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.imageSmoothingEnabled = false;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawButterfly(x, y, time, scale = 1, tint = '#38bdf8') {
+      const flap = Math.abs(Math.sin(time * 13));
+      const wingW = Math.max(2, 10 * flap) * scale;
+      const wingH = 8 * scale;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.3)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 16 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(-wingW, -wingH, wingW, wingH);
+      ctx.fillRect(0, -wingH, wingW, wingH);
+
+      ctx.fillStyle = tint;
+      ctx.fillRect(-wingW * 0.78, 0, wingW * 0.78, wingH * 0.75);
+      ctx.fillRect(0, 0, wingW * 0.78, wingH * 0.75);
+
+      ctx.fillStyle = '#f0f9ff';
+      ctx.fillRect(-wingW * 0.5, -wingH * 0.6, 2 * scale, 2 * scale);
+      ctx.fillRect(wingW * 0.35, -wingH * 0.6, 2 * scale, 2 * scale);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-1 * scale, -wingH * 0.85, 2 * scale, wingH * 1.55);
+      ctx.restore();
+    }
+
+    function animate(now) {
+      const elapsed = (now - startTime) / 1000;
+
+      const bg = ctx.createRadialGradient(
+        canvas.width * 0.5, canvas.height * 0.48, 40,
+        canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.75
+      );
+      bg.addColorStop(0, '#0a1738');
+      bg.addColorStop(0.55, '#04091a');
+      bg.addColorStop(1, '#02040a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const s of stars) {
+        const alpha = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * s.speed + s.phase));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = alpha > 0.75 ? '#e0f2fe' : '#60a5fa';
+        ctx.fillRect(s.x * canvas.width, s.y * canvas.height, s.size, s.size);
+      }
+      ctx.globalAlpha = 1;
+
+      if (Math.random() < 0.008) {
+        shootingStars.push({
+          x: Math.random() * canvas.width * 0.8,
+          y: Math.random() * canvas.height * 0.35,
+          vx: 8 + Math.random() * 5,
+          vy: 3 + Math.random() * 2,
+          life: 1
+        });
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.025;
+        if (st.life <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(186, 230, 253, ${st.life})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 6, st.y - st.vy * 6);
+        ctx.stroke();
+      }
+
+      let zoom = 1;
+      if (elapsed > 4.2) {
+        zoom = 1 + Math.sin((elapsed - 4.2) * 0.55) * 0.08;
+      }
+
+      const baseScale = Math.min(canvas.width / PIXEL_W, canvas.height / PIXEL_H) * 0.82;
+      const scale = baseScale * zoom;
+      const offsetX = (canvas.width - PIXEL_W * scale) / 2;
+      const offsetY = (canvas.height - PIXEL_H * scale) / 2;
+
+      const bx = PIXEL_W * (0.5 + 0.36 * Math.sin(elapsed * 0.9));
+      const by = PIXEL_H * (0.42 + 0.2 * Math.sin(elapsed * 1.8));
+      const bScreenX = offsetX + bx * scale;
+      const bScreenY = offsetY + by * scale;
+
+      if (Math.random() < 0.75) {
+        sparkles.push({
+          x: bScreenX + (Math.random() - 0.5) * 12,
+          y: bScreenY + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8 + 0.3,
+          life: 1,
+          size: Math.random() * 3 + 2,
+          color: Math.random() > 0.35 ? '#fbcfe8' : '#38bdf8'
+        });
+      }
+
+      const cellSize = Math.ceil(scale * 1.35);
+      for (const p of particles) {
+        if (elapsed >= p.delay) {
+          p.x += (p.tx - p.x) * 0.075 + p.vx;
+          p.y += (p.ty - p.y) * 0.075 + p.vy;
+          p.vx *= 0.86;
+          p.vy *= 0.86;
+
+          const sx = offsetX + p.x * scale;
+          const sy = offsetY + p.y * scale;
+          if (mouse.active) {
+            const dx = sx - mouse.x;
+            const dy = sy - mouse.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 75 && d > 0) {
+              const force = (75 - d) / 75;
+              p.vx += (dx / d) * force * 0.85;
+              p.vy += (dy / d) * force * 0.85;
+            }
+          }
+        }
+        ctx.fillStyle = p.color;
+        ctx.fillRect(
+          Math.floor(offsetX + p.x * scale),
+          Math.floor(offsetY + p.y * scale),
+          cellSize,
+          cellSize
+        );
+      }
+
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.02;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
+      }
+      ctx.globalAlpha = 1;
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.vy += 0.04;
+        fw.life -= 0.018;
+        if (fw.life <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = fw.life;
+        ctx.fillStyle = fw.color;
+        ctx.fillRect(fw.x, fw.y, fw.size, fw.size);
+      }
+      ctx.globalAlpha = 1;
+
+      drawButterfly(bScreenX, bScreenY, elapsed, 1.35, '#7dd3fc');
+      drawButterfly(
+        offsetX + PIXEL_W * (0.22 + 0.08 * Math.cos(elapsed * 1.4)) * scale,
+        offsetY + PIXEL_H * (0.28 + 0.09 * Math.sin(elapsed * 1.9)) * scale,
+        elapsed + 1.2, 0.8, '#93c5fd'
+      );
+      drawButterfly(
+        offsetX + PIXEL_W * (0.78 + 0.07 * Math.sin(elapsed * 1.2)) * scale,
+        offsetY + PIXEL_H * (0.32 + 0.08 * Math.cos(elapsed * 1.7)) * scale,
+        elapsed + 2.4, 0.75, '#60a5fa'
+      );
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
